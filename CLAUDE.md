@@ -76,7 +76,7 @@ Les 8 jeux sont implémentés. Si on en ajoute un (ex. Duel), mettre à jour `GA
   (bank you, bank you a tutti, mee-ta, soy, xiè xie, kanpai, para le movies, piñata / carbonara / lasagna, toot toot, « Mbappé de Platini »).
   Faits confirmés : Hollywood 1927, trio James / Henry / Ed (Ed parle en langue des signes), monstre Goomi (acronyme de « Gary Orkam Oliver Magma Ichabod the Deceiver »),
   « xiè xie » glissé à la fin (Variety). Retirés de la leçon 13 car absents de ce film : casos, pignata, et teléfono / mi amor (ces deux-là viennent en réalité des « Minions 2 » et sont enseignés leçons 4 et 10) ; « Gran Jefe » vient d'un doublage latino-américain antérieur (leçon 10).
-- Propriété intellectuelle : aucune image, aucun logo ni extrait officiel (emojis et CSS uniquement). La mention « site de fan non officiel » en bas de page reste en place. Pas de monétisation sous la marque Minions.
+- Propriété intellectuelle : aucune image, aucun logo ni extrait officiel (emojis et CSS uniquement). La mention « site de fan non officiel » en bas de page reste en place. Pas de monétisation sous la marque Minions : seul un bouton de dons discret en bas de page, « ☕ Soutenir Endam Digital » (ko-fi.com/endam_digital), au nom de la marque du créateur, sans contenu réservé aux donateurs.
 
 ## Pistes (par priorité)
 
