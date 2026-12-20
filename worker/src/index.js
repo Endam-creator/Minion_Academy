@@ -13,7 +13,7 @@
  *   ANTHROPIC_API_KEY  (secret)   optionnel, active Claude à la place de Workers AI
  *   ALLOWED_ORIGINS    (var)      origines autorisées, séparées par des virgules
  *   MODEL              (var)      modèle Claude (si clé Anthropic)
- *   CF_MODEL           (var)      modèle Workers AI (défaut : Llama 3.1 8B)
+ *   CF_MODEL           (var)      modèle Workers AI à essayer en premier (optionnel)
  *   LIMITER            (binding)  limite de débit par IP (optionnel)
  */
 
@@ -71,14 +71,33 @@ function json(body, status, headers) {
 }
 
 // Moteur gratuit : Cloudflare Workers AI
+// Cloudflare retire régulièrement des modèles (erreur 410 / code 5028) : on essaie une liste,
+// du moins coûteux en quota au plus puissant. CF_MODEL, s'il est défini, passe en premier.
+const CF_MODELS = [
+  "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+  "@cf/meta/llama-4-scout-17b-16e-instruct",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+];
 async function viaWorkersAI(prompt, env) {
-  if (!env.AI) throw new Error("binding AI manquant");
-  const out = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-3.1-8b-instruct", {
-    messages: [{ role: "user", content: prompt }],
-    max_tokens: 300,
-    temperature: 0.7,
-  });
-  return (out && out.response) || "";
+  if (!env.AI) throw new Error("binding AI manquant (Paramètres → Liaisons → Workers AI, nom « AI »)");
+  const models = env.CF_MODEL ? [env.CF_MODEL, ...CF_MODELS] : CF_MODELS;
+  const errors = [];
+  for (const model of models) {
+    try {
+      const out = await env.AI.run(model, {
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 300,
+        temperature: 0.7,
+      });
+      const text = typeof out?.response === "string" ? out.response
+        : (out?.choices?.[0]?.message?.content || "");
+      if (text) return text;
+      errors.push(model + " : réponse vide");
+    } catch (e) {
+      errors.push(model + " : " + String(e && e.message || e));
+    }
+  }
+  throw new Error(errors.join(" | "));
 }
 
 // Moteur payant optionnel : Claude
@@ -136,7 +155,7 @@ export default {
         : await viaWorkersAI(prompt, env);
     } catch (e) {
       console.log("Erreur moteur IA", String(e));
-      return json({ error: "upstream_error" }, 502, cors.headers);
+      return json({ error: "upstream_error", detail: String(e && e.message || e).slice(0, 600) }, 502, cors.headers);
     }
     translation = translation.trim().replace(/^["«]\s*|\s*["»]$/g, "");
     if (!translation) return json({ error: "empty_response" }, 502, cors.headers);
