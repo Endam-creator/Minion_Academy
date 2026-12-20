@@ -188,9 +188,6 @@ button.bad{background:var(--rouge)!important;color:#fff!important}
 
 /* ---------- TRADUCTEUR ---------- */
 .trad-toggles{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.seg{display:inline-flex;background:#efe6c2;border:3px solid var(--nuit);border-radius:999px;overflow:hidden}
-.seg button{border:none;background:transparent;padding:9px 16px;font-weight:800;font-size:.9rem;color:var(--nuit)}
-.seg button.on{background:var(--nuit);color:var(--banane)}
 .output.loading{color:#8b93ad;font-style:italic;animation:pulse 1s infinite alternate}
 @keyframes pulse{from{opacity:.55}to{opacity:1}}
 .translator{background:var(--blanc);border:3px solid var(--nuit);border-radius:var(--r);
@@ -367,10 +364,6 @@ button.chip:hover{background:var(--banane-clair)}
   <h2 class="page-title">Le Traducteur</h2>
   <div class="translator">
     <div class="trad-toggles">
-      <div class="seg" role="group" aria-label="Moteur de traduction">
-        <button id="modeAI" class="on" onclick="setMode('ai')">🤖 Traduction IA</button>
-        <button id="modeLocal" onclick="setMode('local')">⚙️ Moteur local</button>
-      </div>
       <button class="btn btn-light btn-sm" id="dirBtn" onclick="toggleDir()">🇫🇷 Français → 🍌 Minionese</button>
     </div>
     <label for="frInput" style="font-weight:800" id="inputLabel">Ton texte en français :</label>
@@ -384,7 +377,7 @@ button.chip:hover{background:var(--banane-clair)}
       <button class="btn btn-light" onclick="copyOutput()">Copier</button>
       <button class="btn btn-light" onclick="randomSentence()">🎲 Phrase au hasard</button>
     </div>
-    <p class="note">🤖 Le mode IA reformule entièrement la phrase dans le style Minion (comme un vrai traducteur) en s'appuyant sur le lexique de l'académie. S'il n'est pas disponible, le moteur local ⚙️ (dictionnaire mot à mot) prend automatiquement le relais.</p>
+    <p class="note">🤖 L'IA traduit ta phrase dans le style Minion en s'appuyant sur le lexique de l'académie. Si elle n'est pas disponible, le dictionnaire de l'académie prend automatiquement le relais.</p>
   </div>
   <div class="dico">
     <h3 style="font-size:1.4rem">Dictionnaire du moteur (<span id="dicoCount"></span> entrées)</h3>
@@ -1396,17 +1389,11 @@ function endRush(){
 </script>
 <script>
 /* ================== TRADUCTEUR HYBRIDE (IA + moteur local) ================== */
-let tradMode="ai";           // "ai" ou "local"
 let tradDir="fr2mi";         // "fr2mi" ou "mi2fr"
 let translating=false;
 /* URL du Worker Cloudflare (voir worker/). À adapter après le déploiement. */
 const TRANSLATE_API="https://minionese-api.cedric-lamarche.workers.dev/translate";
 
-function setMode(m){
-  tradMode=m;
-  document.getElementById("modeAI").classList.toggle("on",m==="ai");
-  document.getElementById("modeLocal").classList.toggle("on",m==="local");
-}
 function toggleDir(){
   tradDir = tradDir==="fr2mi" ? "mi2fr" : "fr2mi";
   const fr2mi = tradDir==="fr2mi";
@@ -1476,8 +1463,7 @@ function showEngine(kind){
     ai:"✨ Reformulé par l'IA",
     same:"📖 Traduction du dictionnaire (l'IA l'a gardée telle quelle)",
     draft:"📖 Traduction du dictionnaire (l'IA s'était trompée, elle a été écartée)",
-    local:"⚙️ Moteur local (dictionnaire mot à mot)",
-    fallback:"⚙️ Moteur local (IA indisponible)"
+    fallback:"⚙️ Dictionnaire de l'académie (IA indisponible pour le moment)"
   };
   if(!kind){ tag.hidden=true; return; }
   tag.textContent=labels[kind]; tag.hidden=false;
@@ -1491,12 +1477,6 @@ async function translateText(){
   const btn=document.getElementById("translateBtn");
   if(!input){ out.innerHTML=`<span class="placeholder">Écris d&rsquo;abord quelque chose… banana ?</span>`; showEngine(null); return; }
 
-  if(tradMode==="local"){
-    out.classList.remove("loading");
-    out.textContent=localTranslate(input);
-    showEngine("local");
-    return;
-  }
   /* Mode IA avec repli automatique sur le moteur local */
   translating=true; btn.disabled=true;
   out.classList.add("loading");
@@ -1510,7 +1490,7 @@ async function translateText(){
     out.classList.remove("loading");
     out.textContent=localTranslate(input);
     showEngine("fallback");
-    toast("⚙️ IA indisponible ici : le moteur local a pris le relais !");
+    toast("⚙️ IA indisponible pour le moment : le dictionnaire a pris le relais !");
   }finally{
     translating=false; btn.disabled=false;
   }

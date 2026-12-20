@@ -54,8 +54,9 @@ Les 8 jeux sont implémentés. Si on en ajoute un (ex. Duel), mettre à jour `GA
 - Le prompt est construit **dans le Worker**, jamais côté client. La clé API n'apparaît jamais dans `index.html`.
 - Moteur : Cloudflare Workers AI (liste `CF_MODELS` essayée dans l'ordre : llama-3.1-8b-instruct-fp8-fast, llama-4-scout, llama-3.3-70b-fp8-fast ; Cloudflare retire des modèles, erreur 410 / 5028 ; 10 000 Neurons/jour gratuits, binding `AI`) ; Claude seulement si le secret `ANTHROPIC_API_KEY` existe.
 - Garde-fous du Worker : origines autorisées, 500 caractères max, 10 requêtes/min/IP, `max_tokens` 400, consigne anti-injection et filtre « contenu pour enfants ».
-- Toute erreur (réseau, 429, 5xx) → le moteur local prend le relais et un toast prévient l'utilisateur.
-- Repère sous le résultat (`showEngine`, `#engineTag`) : ✨ reformulé par l'IA, 📖 dictionnaire gardé tel quel (réponse identique au brouillon), 📖 IA écartée (`engine: "draft"`), ⚙️ moteur local ou IA indisponible.
+- Pas de choix du moteur pour l'utilisateur (décision du 20/12/2026 : l'IA est meilleure) : le traducteur passe toujours par l'IA.
+- Toute erreur (réseau, 429, 5xx) → le moteur local prend le relais en secours et un toast prévient l'utilisateur.
+- Repère sous le résultat (`showEngine`, `#engineTag`) : ✨ reformulé par l'IA, 📖 dictionnaire gardé tel quel (réponse identique au brouillon), 📖 IA écartée (`engine: "draft"`), ⚙️ dictionnaire (IA indisponible).
 
 ## Règles de contenu
 
