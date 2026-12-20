@@ -9,7 +9,11 @@ Public : enfants et familles. Ton joyeux, zéro contenu inapproprié.
 index.html           Toute l'application (HTML + CSS + 3 blocs <script>), aucune dépendance, aucun build
 worker/src/index.js  Proxy Cloudflare Worker : Workers AI gratuit par défaut (binding AI), Claude si ANTHROPIC_API_KEY (construit le prompt)
 worker/wrangler.toml Config du Worker : origines autorisées, modèle, limite de débit, domaine
+og-image.png         Aperçu de partage 1200×630 (aucun visuel officiel : texte « BELLO! » + emoji banane)
+favicon.ico, favicon-32.png, apple-touch-icon.png, icon-512.png, site.webmanifest   Icônes (emoji banane Noto)
+robots.txt, sitemap.xml   Référencement (une seule URL : l'application est une page unique)
 ```
+Balises de partage et JSON-LD (WebApplication gratuite) dans le <head> de index.html. Mettre à jour `lastmod` du sitemap après une grosse mise à jour.
 
 Hébergement : la racine du dépôt sur GitHub Pages (branche main, dossier « / (root) ») (sous-domaine endam-digital.com), `worker/` sur Cloudflare.
 
@@ -81,4 +85,4 @@ Les 8 jeux sont implémentés. Si on en ajoute un (ex. Duel), mettre à jour `GA
 ## Pistes (par priorité)
 
 1. Jeu « Duel » contre l'IA, via le même Worker (ajouter une route dédiée plutôt que d'ouvrir `/translate`).
-2. PWA (manifest + icône) pour l'usage mobile. Pas d'app native.
+2. PWA : le manifest et les icônes existent ; il manquerait un service worker pour le hors-ligne. Pas d'app native.

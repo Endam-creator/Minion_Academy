@@ -1,0 +1,14 @@
+{
+  "name": "Minionese Academy",
+  "short_name": "Bello!",
+  "description": "Apprends à parler Minion : leçons, jeux et traducteur gratuits.",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFC91F",
+  "theme_color": "#FFC91F",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
