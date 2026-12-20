@@ -755,7 +755,7 @@ const BASE_DICT = {
   "comment ça va":"que pasa","comment vas-tu":"que pasa","comment allez-vous":"que pasa",
   "quoi de neuf":"que pasa","ça va":"que pasa","c'est parti":"pwede na","on peut commencer":"pwede na",
   "j'ai faim":"me want banana","c'est délicieux":"yum yum","oh non":"uh-oh",
-  "je veux":"me want","pour toi":"para tu","regarde-toi":"luk at tu",
+  "je veux":"me want","veux":"want","veut":"want","pour toi":"para tu","regarde-toi":"luk at tu",
   "le grand chef":"gran jefe","le grand patron":"gran jefe","vite vite":"rapido rapido",
   "je te présente":"mee-ta","je suis":"soy","pour le cinéma":"para le movies",
   "et puis c'est tout":"et pis c'est tout","en route":"toot toot",
@@ -779,7 +779,7 @@ const BASE_DICT = {
   "oui":"si","non":"no","stop":"stupa","arrête":"stupa","regarde":"looka","vas-y":"anda",
   "chaise":"chasy","assieds-toi":"chasy",
   "pardon":"bi-do","désolé":"bi-do","désolée":"bi-do","oups":"uh-oh","bravo":"bravo",
-  "un":"hana","une":"hana","deux":"dul","trois":"sae","quatre":"net","cinq":"dasot",
+  "et":"e","deux":"dul","trois":"sae","quatre":"net","cinq":"dasot",
   "beaucoup":"mucho",
   "ami":"buddy","amie":"buddy","amis":"buddies","copain":"buddy","copine":"buddy",
   "famille":"la familia","maman":"mama","papa":"papa","bébé":"bebe",
@@ -1435,6 +1435,8 @@ function localTranslate(input){
     });
   }
   pairs.sort((a,b)=>b[0].length-a[0].length);
+  /* Le Minionese se passe d'articles : « je veux une banane » → « me want banana » */
+  if(tradDir==="fr2mi") input=input.replace(/(^|[^\p{L}])(une|un|les|le|la|des|du|l')(?:\s+|(?<=l'))(?=\p{L})/giu,(m,pre)=>pre);
   /* Une seule passe : un mot déjà traduit n'est jamais retraduit */
   const map=new Map(pairs.map(([from,to])=>[from.toLowerCase(),to]));
   const alt=pairs.map(([from])=>from.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
@@ -1445,6 +1447,7 @@ function localTranslate(input){
       rep=rep[0].toUpperCase()+rep.slice(1);
     return pre+rep;
   });
+  text=text.replace(/(^|[.!?]\s+)(\p{Ll})/gu,(m,p,c)=>p+c.toUpperCase());
   if(tradDir==="fr2mi" && !/[!?.]$/.test(text)) text+=" !";
   return text;
 }
@@ -1456,7 +1459,7 @@ async function aiTranslate(input){
   const response=await fetch(TRANSLATE_API,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({text:input, direction:tradDir, lexique})
+    body:JSON.stringify({text:input, direction:tradDir, lexique, draft:localTranslate(input)})
   });
   if(!response.ok) throw new Error("HTTP "+response.status);
   const data=await response.json();

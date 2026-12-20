@@ -47,7 +47,10 @@ Les 8 jeux sont implémentés. Si on en ajoute un (ex. Duel), mettre à jour `GA
 
 ## Traducteur IA
 
-- Le navigateur envoie `{text, direction: "fr2mi" | "mi2fr", lexique}` au Worker, qui renvoie `{translation}`.
+- Le navigateur envoie `{text, direction: "fr2mi" | "mi2fr", lexique, draft}` au Worker, qui renvoie `{translation}` (`draft` = traduction mot à mot du moteur local).
+- Le Worker ne garde que les entrées du lexique présentes dans la phrase (`relevantEntries`), les impose à l'IA avec des exemples, et vérifie la réponse
+  (`keepsRequiredWords`) : si l'IA a perdu plus de 30 % des mots imposés, il renvoie le brouillon (`engine: "draft"`).
+- Moteur local (fr2mi) : supprime les articles (un, une, le, la, les, des, du, l'), « et » → « e », majuscule en début de phrase.
 - Le prompt est construit **dans le Worker**, jamais côté client. La clé API n'apparaît jamais dans `index.html`.
 - Moteur : Cloudflare Workers AI (liste `CF_MODELS` essayée dans l'ordre : llama-3.1-8b-instruct-fp8-fast, llama-4-scout, llama-3.3-70b-fp8-fast ; Cloudflare retire des modèles, erreur 410 / 5028 ; 10 000 Neurons/jour gratuits, binding `AI`) ; Claude seulement si le secret `ANTHROPIC_API_KEY` existe.
 - Garde-fous du Worker : origines autorisées, 500 caractères max, 10 requêtes/min/IP, `max_tokens` 400, consigne anti-injection et filtre « contenu pour enfants ».
