@@ -200,6 +200,7 @@ button.bad{background:var(--rouge)!important;color:#fff!important}
 .translator .arrow{text-align:center;font-size:1.5rem;margin:10px 0}
 .output{min-height:80px;background:var(--nuit);color:var(--banane);border-radius:14px;
   padding:16px;font-size:1.12rem;font-weight:700;line-height:1.5}
+.engine-tag{margin:8px 4px 0;font-size:.85rem;font-weight:700;color:var(--nuit);opacity:.75}
 .output .placeholder{color:#8b93ad;font-weight:400;font-style:italic}
 .translator .row{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
 .dico{margin-top:28px}
@@ -376,6 +377,7 @@ button.chip:hover{background:var(--banane-clair)}
     <textarea id="frInput" placeholder="Ex. : Bonjour ! Je veux une banane et une glace, merci. Au revoir !"></textarea>
     <div class="arrow" aria-hidden="true">⬇️ 🍌 ⬇️</div>
     <div class="output" id="output" aria-live="polite"><span class="placeholder">La traduction en Minionese apparaîtra ici…</span></div>
+    <p class="engine-tag" id="engineTag" hidden></p>
     <div class="row">
       <button class="btn btn-dark" id="translateBtn" onclick="translateText()">Traduire !</button>
       <button class="btn btn-light" onclick="speakOutput()">🔊 Écouter</button>
@@ -1465,19 +1467,34 @@ async function aiTranslate(input){
   const data=await response.json();
   const text=(data.translation||"").trim();
   if(!text) throw new Error("réponse vide");
-  return text;
+  return {text, engine:data.engine||"ai"};
 }
+/* Repère sous le résultat : qui a produit la traduction ? */
+function showEngine(kind){
+  const tag=document.getElementById("engineTag");
+  const labels={
+    ai:"✨ Reformulé par l'IA",
+    same:"📖 Traduction du dictionnaire (l'IA l'a gardée telle quelle)",
+    draft:"📖 Traduction du dictionnaire (l'IA s'était trompée, elle a été écartée)",
+    local:"⚙️ Moteur local (dictionnaire mot à mot)",
+    fallback:"⚙️ Moteur local (IA indisponible)"
+  };
+  if(!kind){ tag.hidden=true; return; }
+  tag.textContent=labels[kind]; tag.hidden=false;
+}
+const sameText=(a,b)=>a.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()===b.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 
 async function translateText(){
   if(translating) return;
   const input=document.getElementById("frInput").value.trim();
   const out=document.getElementById("output");
   const btn=document.getElementById("translateBtn");
-  if(!input){ out.innerHTML=`<span class="placeholder">Écris d&rsquo;abord quelque chose… banana ?</span>`; return; }
+  if(!input){ out.innerHTML=`<span class="placeholder">Écris d&rsquo;abord quelque chose… banana ?</span>`; showEngine(null); return; }
 
   if(tradMode==="local"){
     out.classList.remove("loading");
     out.textContent=localTranslate(input);
+    showEngine("local");
     return;
   }
   /* Mode IA avec repli automatique sur le moteur local */
@@ -1485,12 +1502,14 @@ async function translateText(){
   out.classList.add("loading");
   out.textContent="🤖 Le Minion traducteur réfléchit… (po ka ? po ka ?)";
   try{
-    const text=await aiTranslate(input);
+    const {text,engine}=await aiTranslate(input);
     out.classList.remove("loading");
     out.textContent=text;
+    showEngine(engine==="draft" ? "draft" : (sameText(text,localTranslate(input)) ? "same" : "ai"));
   }catch(e){
     out.classList.remove("loading");
     out.textContent=localTranslate(input);
+    showEngine("fallback");
     toast("⚙️ IA indisponible ici : le moteur local a pris le relais !");
   }finally{
     translating=false; btn.disabled=false;
